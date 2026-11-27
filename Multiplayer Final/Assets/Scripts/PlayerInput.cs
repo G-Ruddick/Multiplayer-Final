@@ -57,7 +57,7 @@ public class PlayerInput : MonoBehaviour {
         MovePlayerHorizontally();
 
         if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.S)) {
-            rigidBody.linearVelocity = Vector3.down * jumpSpeed * 0.75f;
+            rigidBody.linearVelocity = Vector3.down * jumpSpeed * 1.25f;
             playerState = PlayerState.FastFall;
             return;
         }
