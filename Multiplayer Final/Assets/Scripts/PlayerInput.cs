@@ -4,8 +4,8 @@ public class PlayerInput : MonoBehaviour {
     public enum PlayerState {Idle, Walking, Jumping, FastFall, Attacking, Stunned, Blocking};
     
     [SerializeField] private float moveSpeed = 50;
-    [SerializeField] private float jumpSpeed = 10;
-    [SerializeField] private float gravityAcceleration = 5;
+    [SerializeField] private float jumpSpeed = 50;
+    [SerializeField] private float gravityAcceleration = 50;
 
     private PlayerState playerState = PlayerState.Idle;
 

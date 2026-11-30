@@ -6,6 +6,10 @@ public class CameraBehaviour : MonoBehaviour {
     [SerializeField] private GameObject camera;
 
     private void Update() {
+        MoveCamera();
+    }
+
+    private void MoveCamera() {
         Vector3 player_1Position = GameManager.instance.player_1.transform.position;
         Vector3 player_2Position = GameManager.instance.player_2.transform.position;
         
