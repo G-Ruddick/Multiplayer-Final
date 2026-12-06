@@ -10,10 +10,22 @@ public class CameraBehaviour : MonoBehaviour {
     }
 
     private void MoveCamera() {
-        Vector3 player_1Position = GameManager.instance.player_1.transform.position;
-        Vector3 player_2Position = GameManager.instance.player_2.transform.position;
-        
-        Vector3 newPosition = (player_1Position + player_2Position) / 2;
+        int numberOfPosiitions = 0;
+        Vector3 newPosition = Vector3.zero;
+
+        if (GameManager.instance.player_1  != null) {
+            numberOfPosiitions++;
+            newPosition += GameManager.instance.player_1.transform.position;
+        }
+
+        if (GameManager.instance.player_2  != null) {
+            numberOfPosiitions++;
+            newPosition += GameManager.instance.player_2.transform.position;
+        }
+
+        if (numberOfPosiitions != 0) {
+            newPosition /= numberOfPosiitions;
+        }
 
         camera.transform.position = new Vector3(newPosition.x, newPosition.y + 6, camera.transform.position.z);
     }

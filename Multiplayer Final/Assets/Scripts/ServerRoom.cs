@@ -5,13 +5,17 @@ using UnityEngine.UI;
 using TMPro;
 
 public class ServerRoom : MonoBehaviour {
+    private string roomName, hostName;
+
     [SerializeField] private Button button;
     [SerializeField] private TextMeshProUGUI hostNameNext;
     [SerializeField] private TextMeshProUGUI RoomNameNext;
 
     public void SetRoomDisplay(string room, string player) {
-        hostNameNext.text = room;
-        RoomNameNext.text = player;
+        roomName = room;
+        hostName = player;
+        hostNameNext.text = "Host: " + hostName;
+        RoomNameNext.text = "Room: " + roomName;
     }
 
     private void Awake() {
@@ -19,7 +23,11 @@ public class ServerRoom : MonoBehaviour {
     }
 
     private void JoinLobby() {
-        PhotonNetwork.JoinRoom(RoomNameNext.text);
+        if (PhotonNetwork.InLobby) {
+            PhotonNetwork.LeaveLobby();
+        }
+
+        PhotonNetwork.JoinRoom(roomName);
         MenuManager.instance.SetWaitingLobbyScreenActive();
     }
 }

@@ -1,6 +1,8 @@
+using Photon.Pun;
+using Photon.Realtime;
 using UnityEngine;
 
-public class PlayerInput : MonoBehaviour {
+public class PlayerInput : MonoBehaviourPun {
     public enum PlayerState {Idle, Walking, Jumping, FastFall, Attacking, Stunned, Blocking};
     
     [SerializeField] private float moveSpeed = 50;
@@ -14,16 +16,56 @@ public class PlayerInput : MonoBehaviour {
 
     private void Start() {
         rigidBody.useGravity = false;
+
+        if (!photonView.IsMine) {
+            rigidBody.isKinematic = true;
+            Destroy(this);
+            return;
+        }
     }
 
-    private void Update() {
+    private void FixedUpdate() {
         if (rigidBody.linearVelocity.y != 0 && playerState != PlayerState.FastFall) {
             playerState = PlayerState.Jumping;
         }
 
         rigidBody.AddForce(Vector3.down * gravityAcceleration, ForceMode.Acceleration);
+    }
 
-        Invoke(playerState.ToString() + "State", 0);
+    private void Update() {
+        PlayCurrentState();
+    }
+
+    private void PlayCurrentState() {
+        switch (playerState) {
+            case PlayerState.Idle:
+                IdleState();
+                break;
+                
+            case PlayerState.Walking:
+                WalkingState();
+                break;
+
+            case PlayerState.Jumping:
+                JumpingState();
+                break;
+
+            case PlayerState.FastFall:
+                FastFallState();
+                break;
+
+            case PlayerState.Attacking:
+                AttackingState();
+                break;
+
+            case PlayerState.Stunned:
+                StunnedState();
+                break;
+
+            case PlayerState.Blocking:
+                BlockingState();
+                break;
+        }
     }
 
     private void IdleState() {

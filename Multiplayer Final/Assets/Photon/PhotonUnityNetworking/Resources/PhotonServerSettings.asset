@@ -41,6 +41,9 @@ MonoBehaviour:
   - StartGameRPC
   - KickPlayer
   - SetWaitingRoomUI
+  - SpawnPlayer
+  - TestingStartGame
+  - SetPlayerVariable
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

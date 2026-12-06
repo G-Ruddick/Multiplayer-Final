@@ -1,30 +1,33 @@
+using Photon.Pun;
+using Photon.Realtime;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class PlayerStats : MonoBehaviour {
+public class PlayerStats : MonoBehaviourPun {
     [SerializeField] private float playerMaxHealth = 100;
-    [SerializeField] private string playerName;
+    [SerializeField] public string playerName;
 
     private float playerHealth;
 
-
-    [SerializeField] private Slider healthBar;
-    [SerializeField] private TextMeshPro playerNameText;
-
     void Start() {
         SetPlayerHealth(playerMaxHealth);
-        UpdateNameText();
+
+        if (photonView.Owner.IsMasterClient) {
+            GameManager.instance.player_1 = this.gameObject;
+        }
+        else {
+            GameManager.instance.player_2 = this.gameObject;
+        }
     }
 
-    private void SetPlayerHealth(float value) {
+    public void SetPlayerHealth(float value) {
         playerHealth = value;
         CheckPlayerHealth();
-        UpdateHealthbar();
     }
 
-    private void ChangePlayerHealth(float value) {
+    public void ChangePlayerHealth(float value) {
         playerHealth += value;
         CheckPlayerHealth();
     }
@@ -40,7 +43,7 @@ public class PlayerStats : MonoBehaviour {
         }
     }
 
-    private float GetPlayerHealth() {
+    public float GetPlayerHealth() {
         return playerHealth;
     }
 
@@ -48,11 +51,7 @@ public class PlayerStats : MonoBehaviour {
         Destroy(this.gameObject);
     }
 
-    private void UpdateHealthbar() {
-        healthBar.value = playerHealth / playerMaxHealth;
-    }
-
-    private void UpdateNameText() {
-        playerNameText.text = playerName;
+    public float GetHealthPercentage() {
+        return playerHealth / playerMaxHealth;
     }
 }

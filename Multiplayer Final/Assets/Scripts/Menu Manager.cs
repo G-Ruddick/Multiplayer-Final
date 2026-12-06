@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using TMPro;
+using UnityEditor;
 
 public class MenuManager : MonoBehaviourPunCallbacks {
     private string playerName;
@@ -61,23 +62,21 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         loadingScreen.SetActive(false);
     }
 
-    public override void OnRoomListUpdate(List<RoomInfo> roomList) {
-        lobbyList = new List<RoomInfo>();
-
+   public override void OnRoomListUpdate(List<RoomInfo> roomList) {
         foreach (RoomInfo room in roomList) {
-            Debug.Log(room);
-
-            if (!room.CustomProperties.ContainsKey("HostName")) {
+            if (room.RemovedFromList) {
+                lobbyList.RemoveAll(r => r.Name == room.Name);
                 continue;
             }
-            Debug.Log("a");
 
-            if (room.PlayerCount == 0 || room.PlayerCount >= room.MaxPlayers) {
-                continue;
+            int index = lobbyList.FindIndex(r => r.Name == room.Name);
+
+            if (index >= 0) {
+                lobbyList[index] = room;
             }
-            Debug.Log("b");
-
-            lobbyList.Add(room);
+            else {
+                lobbyList.Add(room);
+            }
         }
     }
 
@@ -90,17 +89,10 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         roomName = name.text;
     }
 
-    public void SetLobbyPassword(TMP_InputField  password) {
-        if (!joinLobbyMenu.activeSelf && !requirePasswordToggle.isOn) {
-            lobbyPassword = null;
-            return;
-        }
-
-        lobbyPassword = password.text;
-    }
-
     public override void OnJoinedRoom() {
         base.OnJoinedRoom();
+
+        SetWaitingLobbyScreenActive();
 
         if (!PhotonNetwork.IsMasterClient) {
             kickPlayerButton.SetActive(false);
@@ -122,6 +114,50 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         SetWaitingRoomUI();
     }
 
+    public override void OnLeftRoom() {
+        base.OnLeftRoom();
+
+        if (PhotonNetwork.IsMasterClient) {
+            photonView.RPC("OnBackButton", RpcTarget.Others);
+        }
+        if (!PhotonNetwork.IsMasterClient) {
+            player2Name.text = "";
+        }
+    }
+
+    public override void OnJoinRoomFailed(short returnCode, string message) {
+        Debug.Log("Failed to join room: " + message);
+    }
+
+    public override void OnCreatedRoom() {
+        base.OnCreatedRoom();
+
+        roomNameText.text = "Room Name: " + roomName;
+        passwordText.text = "Password: " + lobbyPassword;
+
+        waitinglobbyMenu.SetActive(true);
+        createLobbyMenu.SetActive(false);
+    }
+
+    public override void OnPlayerEnteredRoom(Player newPlayer) {
+        base.OnPlayerEnteredRoom(newPlayer);
+
+        photonView.RPC("SetWaitingRoomUI", RpcTarget.All);
+    }
+
+    public override void OnPlayerLeftRoom(Player otherPlayer) {
+        SetWaitingRoomUI();
+    }
+
+    public void SetLobbyPassword(TMP_InputField  password) {
+        if (!joinLobbyMenu.activeSelf && !requirePasswordToggle.isOn) {
+            lobbyPassword = null;
+            return;
+        }
+
+        lobbyPassword = password.text;
+    }
+
     private bool CheckPassword() {
         if ((string)PhotonNetwork.CurrentRoom.CustomProperties["Password"] == null) {
             return true;
@@ -137,12 +173,15 @@ public class MenuManager : MonoBehaviourPunCallbacks {
     public void OnJoinLobbyButton() {
         mainMenu.SetActive(false);
         joinLobbyMenu.SetActive(true);
-        RefreshLobbies();
+        PhotonNetwork.JoinLobby();
     }
 
     public void JoinLobby() {
+        if (PhotonNetwork.InLobby) {
+            PhotonNetwork.LeaveLobby();
+        }
+
         PhotonNetwork.JoinRoom(roomName);
-        SetWaitingLobbyScreenActive();
     }
 
     public void SetWaitingLobbyScreenActive() {
@@ -163,12 +202,9 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         }
         lobbies.Clear();
 
-        PhotonNetwork.JoinLobby();
         while (!PhotonNetwork.InLobby) {
             await Awaitable.NextFrameAsync();
         }
-
-        OnRoomListUpdate(lobbyList);
 
         foreach (RoomInfo room in lobbyList) {
             if (!string.IsNullOrEmpty((string)room.CustomProperties["Password"])) {
@@ -176,15 +212,14 @@ public class MenuManager : MonoBehaviourPunCallbacks {
             }
 
             GameObject lobby = Instantiate(lobbyPrefab);
-            lobby.transform.SetParent(lobbyBackground.transform);
+            lobby.transform.SetParent(lobbyBackground.transform, false);
+
             lobbies.Add(lobby);
 
             string roomName = room.Name;
             string hostName = (string)room.CustomProperties["HostName"];
 
             lobby.GetComponent<ServerRoom>().SetRoomDisplay(roomName, hostName);
-
-            PhotonNetwork.LeaveLobby();
         }
     }
 
@@ -198,21 +233,14 @@ public class MenuManager : MonoBehaviourPunCallbacks {
             PhotonNetwork.LeaveRoom();
         }
 
+        if (PhotonNetwork.InLobby) {
+            PhotonNetwork.LeaveLobby();
+        }
+
         mainMenu.SetActive(true);
         createLobbyMenu.SetActive(false);
         joinLobbyMenu.SetActive(false);
         waitinglobbyMenu.SetActive(false);
-    }
-
-    public override void OnLeftRoom() {
-        base.OnLeftRoom();
-
-        if (PhotonNetwork.IsMasterClient) {
-            photonView.RPC("OnBackButton", RpcTarget.Others);
-        }
-        if (!PhotonNetwork.IsMasterClient) {
-            player2Name.text = "";
-        }
     }
 
     public void CreateLobby() {
@@ -244,26 +272,6 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         };
 
         PhotonNetwork.CreateRoom(roomName, options);
-    }
-
-    public override void OnCreatedRoom() {
-        base.OnCreatedRoom();
-
-        roomNameText.text = "Room Name: " + roomName;
-        passwordText.text = "Password: " + lobbyPassword;
-
-        waitinglobbyMenu.SetActive(true);
-        createLobbyMenu.SetActive(false);
-    }
-
-    public override void OnPlayerEnteredRoom(Player newPlayer) {
-        base.OnPlayerEnteredRoom(newPlayer);
-
-        SetWaitingRoomUI();
-    }
-
-    public override void OnPlayerLeftRoom(Player otherPlayer) {
-        SetWaitingRoomUI();
     }
 
     [PunRPC]
@@ -303,6 +311,10 @@ public class MenuManager : MonoBehaviourPunCallbacks {
 
     [PunRPC]
     private void StartGameRPC() {
-        SceneManager.LoadScene("GameScene", LoadSceneMode.Single);
+        SceneManager.LoadScene("Game Scene", LoadSceneMode.Single);
+    }
+
+    public void QuitGame() {
+        Application.Quit();
     }
 }
