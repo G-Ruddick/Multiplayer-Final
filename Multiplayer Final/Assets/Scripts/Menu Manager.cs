@@ -44,6 +44,7 @@ public class MenuManager : MonoBehaviourPunCallbacks {
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(instance);
+            return;
         }
         instance = this;
 
@@ -52,7 +53,9 @@ public class MenuManager : MonoBehaviourPunCallbacks {
         createLobbyMenu.SetActive(false);
         joinLobbyMenu.SetActive(false);
         waitinglobbyMenu.SetActive(false);
+        startGameButton.gameObject.SetActive(false);
 
+        PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.ConnectUsingSettings();
     }
 
@@ -96,6 +99,7 @@ public class MenuManager : MonoBehaviourPunCallbacks {
 
         if (!PhotonNetwork.IsMasterClient) {
             kickPlayerButton.SetActive(false);
+            startGameButton.gameObject.SetActive(false);
         }
         else {
             kickPlayerButton.SetActive(true);
@@ -277,16 +281,19 @@ public class MenuManager : MonoBehaviourPunCallbacks {
     [PunRPC]
     private void SetWaitingRoomUI() {
         player1Name.text = PhotonNetwork.PlayerList[0].NickName;
+
         if (PhotonNetwork.CurrentRoom.PlayerCount == 2) {
             player2Name.text = PhotonNetwork.PlayerList[1].NickName;
             
             if (PhotonNetwork.IsMasterClient) {
                 kickPlayerButton.SetActive(true);
+                startGameButton.gameObject.SetActive(true);
             }
         }
         else {
             player2Name.text = "Waiting...";
             kickPlayerButton.SetActive(false);
+            startGameButton.gameObject.SetActive(false);
         }
 
         roomNameText.text = "Room Name: " + roomName;
@@ -305,13 +312,7 @@ public class MenuManager : MonoBehaviourPunCallbacks {
     }
 
     public void OnStartGameButton() {
-        photonView.RPC("StartGameRPC", RpcTarget.All);
-
-    }
-
-    [PunRPC]
-    private void StartGameRPC() {
-        SceneManager.LoadScene("Game Scene", LoadSceneMode.Single);
+        PhotonNetwork.LoadLevel("Game Scene");
     }
 
     public void QuitGame() {

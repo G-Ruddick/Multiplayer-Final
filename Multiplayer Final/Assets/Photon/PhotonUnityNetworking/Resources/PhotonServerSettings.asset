@@ -44,6 +44,12 @@ MonoBehaviour:
   - SpawnPlayer
   - TestingStartGame
   - SetPlayerVariable
+  - AttackEnemyPlayer
+  - SetGameObjectActive
+  - ChangePlayerHealth
+  - SetPlayerHealth
+  - GetKnockBack
+  - SetGameManagerInstancePlayer
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

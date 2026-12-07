@@ -8,16 +8,20 @@ using UnityEditor;
 
 public class MenuManagerGameSceneTesting : MonoBehaviourPunCallbacks {
     private void Awake() {
+        PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.ConnectUsingSettings();
     }
 
     public override void OnConnectedToMaster() {
+        PhotonNetwork.NickName = "Player #" + Random.Range(1, 10000);
         CreateLobby();
     }
 
     public override void OnPlayerEnteredRoom(Player newPlayer) {
         if (PhotonNetwork.CurrentRoom.PlayerCount == 2) {
-            photonView.RPC("TestingStartGame", RpcTarget.All);
+            if (PhotonNetwork.IsMasterClient) {
+                TestingStartGame();
+            }
         }
     }
 
@@ -25,9 +29,7 @@ public class MenuManagerGameSceneTesting : MonoBehaviourPunCallbacks {
         PhotonNetwork.JoinOrCreateRoom("Test Room", null, null);
     }
 
-    [PunRPC]
     private void TestingStartGame() {
-        SceneManager.LoadScene("Game Scene", LoadSceneMode.Single);
-        Debug.Log("All Players Connected");
+        PhotonNetwork.LoadLevel("Game Scene");
     }
 }
