@@ -6,7 +6,7 @@ public class Attack : MonoBehaviourPun {
     [SerializeField] private float damage;
     [field: SerializeField] public float knockbackPower { get; private set; }
     [field: SerializeField] public Vector3 knockbackDirection { get; private set; }
-    [SerializeField] private float stunDurration;
+    [field: SerializeField] public float stunDurration { get; private set; }
     [SerializeField] private float endLag;
     [SerializeField] private bool freezesPlayer;
     [SerializeField] private bool multiHit;
@@ -23,6 +23,11 @@ public class Attack : MonoBehaviourPun {
     }
 
     private void OnEnable() {
+         if (!photonView.IsMine) {
+            Destroy(this);
+            return;
+        }
+
         if (!attacking) {
             attackAnimation.Play(0, 0, 0f);
             player.canMove = freezesPlayer;
@@ -47,7 +52,7 @@ public class Attack : MonoBehaviourPun {
         await Awaitable.WaitForSecondsAsync(endLag);
 
         attacking = false;
-        player.isAttacking = false;
+        player.SetPlayerAsStunned(false);
         photonView.RPC("SetGameObjectActive", RpcTarget.All, false);
     }
 

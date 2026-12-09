@@ -33,11 +33,21 @@ public class HitBox : MonoBehaviourPun {
 
         PhotonView playerID = otherPlayer.GetComponent<PhotonView>();
         
+        if (other.CompareTag("Shield")) {
+            otherPlayer.photonView.RPC("ChangeShieldDurability", playerID.Owner, parentAttack.GetDamage());
+            parentAttack.OnHit();
+            return;
+        }
+
         otherPlayer.ChangePlayerHealth(parentAttack.GetDamage());
         otherPlayer.photonView.RPC("ChangePlayerHealth", playerID.Owner, parentAttack.GetDamage());
 
         if (parentAttack.knockbackPower != 0) {
             otherPlayer.photonView.RPC("GetKnockBack", playerID.Owner, GetDirection(otherPlayer));
+        }
+
+        if (parentAttack.stunDurration != 0) {
+            otherPlayer.photonView.RPC("ActivateHitStun", playerID.Owner, parentAttack.stunDurration);
         }
         
         parentAttack.OnHit();

@@ -7,12 +7,17 @@ using TMPro;
 
 public class PlayerStats : MonoBehaviourPun {
     [SerializeField] private float playerMaxHealth = 100;
+    [SerializeField] private float maxShieldDurability = 20;
     
     private string playerName;
     private float playerHealth;
+    private float shieldDurability;
+
+    [SerializeField] private GameObject shield;
 
     void Start() {
         SetPlayerHealth(playerMaxHealth);
+        HealShieldDurrability();
 
         if (photonView.Owner.IsMasterClient) {
             playerName = photonView.Owner.NickName;
@@ -38,6 +43,36 @@ public class PlayerStats : MonoBehaviourPun {
     public void ChangePlayerHealth(float value) {
         playerHealth += value;
         CheckPlayerHealth();
+    }
+    
+    [PunRPC]
+    public void ChangeShieldDurability(float value) {
+        shieldDurability += value;
+        CheckShieldDurrability();
+    }
+
+    private async void HealShieldDurrability() {
+        while (true) {
+            await Awaitable.WaitForSecondsAsync(0.2f);
+
+            if (shieldDurability >= maxShieldDurability) {
+                shieldDurability = maxShieldDurability;
+                continue;
+            }
+
+            shieldDurability++;
+        }
+    }
+
+    private async void CheckShieldDurrability() {
+        if (shieldDurability <= 0) {
+            GetComponent<PlayerInput>().healthyShield = false;
+
+            await Awaitable.WaitForSecondsAsync(10);
+
+            shieldDurability = maxShieldDurability;
+            GetComponent<PlayerInput>().healthyShield = true;
+        }
     }
 
     private void CheckPlayerHealth() {
@@ -72,5 +107,19 @@ public class PlayerStats : MonoBehaviourPun {
         Rigidbody enemyRigidbody = this.GetComponent<Rigidbody>();
 
         enemyRigidbody.AddForce(direction, ForceMode.VelocityChange);
+    }
+
+    [PunRPC]
+    private async void ActivateHitStun(float time) {
+        var player = GetComponent<PlayerInput>();
+
+        player.SetPlayerAsStunned(true);
+        await Awaitable.WaitForSecondsAsync(time);
+        player.SetPlayerAsStunned(false);
+    }
+
+    [PunRPC]
+    public void SetShieldEnabled(bool value) {
+        shield.SetActive(value);
     }
 }

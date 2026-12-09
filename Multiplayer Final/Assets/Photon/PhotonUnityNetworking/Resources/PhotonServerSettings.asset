@@ -50,6 +50,9 @@ MonoBehaviour:
   - SetPlayerHealth
   - GetKnockBack
   - SetGameManagerInstancePlayer
+  - ActivateHitStun
+  - ChangeShieldDurability
+  - SetShieldEnabled
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

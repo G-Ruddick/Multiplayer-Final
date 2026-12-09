@@ -5,7 +5,8 @@ using UnityEngine;
 public class PlayerInput : MonoBehaviourPun {
     public Transform enemyPlayerPosition;
 
-    public enum PlayerState {Idle, Walking, Jumping, FastFall, Attacking, Stunned, Blocking};
+    public enum PlayerState {Idle, Walking, Jumping, FastFall, Attacking, Stunned, Blocking, DropShield};
+    [SerializeField] private PlayerState playerState = PlayerState.Idle;
     
     [SerializeField] private float moveSpeed = 50;
     [SerializeField] private float jumpSpeed = 50;
@@ -22,13 +23,13 @@ public class PlayerInput : MonoBehaviourPun {
     [SerializeField] private Attack dairAttack;
     [SerializeField] private Attack uairAttack;
 
-    [HideInInspector] public bool isAttacking;
     [HideInInspector] public bool canMove;
+    [HideInInspector] public bool healthyShield;
 
-    private PlayerState playerState = PlayerState.Idle;
 
     [Header("Components")]
     [SerializeField] private Rigidbody rigidBody;
+    [SerializeField] private GameObject shield;
 
     private void Start() {
         rigidBody.useGravity = false;
@@ -40,13 +41,14 @@ public class PlayerInput : MonoBehaviourPun {
         }
 
         canMove = true;
-        isAttacking = false;
+        healthyShield = true;
+        shield.SetActive(false);
 
         GetEnemyTransform();
     }
 
     private void FixedUpdate() {
-        if (rigidBody.linearVelocity.y != 0 && playerState != PlayerState.FastFall) {
+        if (rigidBody.linearVelocity.y != 0 && playerState != PlayerState.FastFall && playerState != PlayerState.Stunned && playerState != PlayerState.Attacking) {
             playerState = PlayerState.Jumping;
         }
 
@@ -54,7 +56,7 @@ public class PlayerInput : MonoBehaviourPun {
     }
 
     private void Update() {
-        // Debug.Log(playerState);
+        Debug.Log(playerState);
 
         PlayCurrentState();
 
@@ -121,6 +123,9 @@ public class PlayerInput : MonoBehaviourPun {
             case PlayerState.Blocking:
                 BlockingState();
                 break;
+            
+            default:
+                break;
         }
     }
 
@@ -134,6 +139,12 @@ public class PlayerInput : MonoBehaviourPun {
         }
         if (Input.GetAxis("Horizontal") != 0) {
             playerState = PlayerState.Walking;
+            return;
+        }
+        if (Input.GetKey(KeyCode.P) && healthyShield) {
+            shield.SetActive(true);
+            photonView.RPC("SetShieldEnabled", RpcTarget.Others, true);
+            playerState = PlayerState.Blocking;
             return;
         }
 
@@ -151,6 +162,13 @@ public class PlayerInput : MonoBehaviourPun {
 
         if (rigidBody.linearVelocity == Vector3.zero) {
             playerState = PlayerState.Idle;
+            return;
+        }
+
+        if (Input.GetKey(KeyCode.P) && healthyShield) {
+            shield.SetActive(true);
+            photonView.RPC("SetShieldEnabled", RpcTarget.Others, true);
+            playerState = PlayerState.Blocking;
             return;
         }
     }
@@ -183,23 +201,38 @@ public class PlayerInput : MonoBehaviourPun {
     }
 
     private void AttackingState() {
-        if (isAttacking) {
-            if (canMove) {
-                MovePlayerHorizontally();
-            }
-
-            return;
+        if (canMove) {
+            MovePlayerHorizontally();
         }
-
-        playerState = PlayerState.Idle;
     }
 
     private void StunnedState() {
-
-
+        float horizontalMovement = Input.GetAxis("Horizontal") * moveSpeed / 2;
+        rigidBody.linearVelocity = new Vector3(horizontalMovement, rigidBody.linearVelocity.y, 0);
     }
-    private void BlockingState() {
 
+    private void BlockingState() {
+        if (!healthyShield) {
+            playerState = PlayerState.Idle;
+            return;
+        }
+
+        rigidBody.linearVelocity = Vector3.zero;
+
+        // if (!Input.GetKey(KeyCode.P)) {
+        //     playerState = PlayerState.DropShield;
+        //     DropShield();
+        // }
+    }
+
+    private async void DropShield() {
+        shield.SetActive(false);
+        photonView.RPC("SetShieldEnabled", RpcTarget.Others, false);
+
+        await Awaitable.WaitForSecondsAsync(0.15f);
+        if (playerState != PlayerState.Stunned) {
+            playerState = PlayerState.Idle;
+        }
     }
 
     private void MovePlayerHorizontally() {
@@ -213,45 +246,56 @@ public class PlayerInput : MonoBehaviourPun {
         }
         
         if (Input.GetAxis("Horizontal") != 0) {
-            forwardAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+            forwardAttack.SetGameObjectActive(true);
+            forwardAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
         else if (Input.GetAxis("Vertical") > 0) {
-            upAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+            upAttack.SetGameObjectActive(true);
+            upAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
         else if (Input.GetAxis("Vertical") < 0) {
-            downAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+            downAttack.SetGameObjectActive(true);
+            downAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
         else {
-            neutralAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+            neutralAttack.SetGameObjectActive(true);
+            neutralAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
 
         playerState = PlayerState.Attacking;
-        isAttacking = true;
-
         return;
     }
     
     private void CheckForAirAttack() {
-        if (!Input.GetKeyDown(KeyCode.I)) {
-            return;
-        }
+        // if (!Input.GetKeyDown(KeyCode.I)) {
+        //     return;
+        // }
         
-        if (Input.GetAxis("Horizontal") != 0) {
-            fairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
-            return;
-        }
+        // if (Input.GetAxis("Horizontal") != 0) {
+        //     fairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+        // }
         
-        if (Input.GetAxis("Vertical") > 0) {
-            uairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
-            return;
-        }
+        // if (Input.GetAxis("Vertical") > 0) {
+        //     uairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+        // }
         
-        if (Input.GetAxis("Vertical") < 0) {
-            dairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+        // if (Input.GetAxis("Vertical") < 0) {
+        //     dairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+        // }
+
+        // nairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
+        // playerState = PlayerState.Attacking;
+        // return;
+    }
+
+    public void SetPlayerAsStunned(bool value) {
+        if (value) {
+            playerState = PlayerState.Stunned;
+            transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.x, 45);
             return;
         }
 
-        nairAttack.photonView.RPC("SetGameObjectActive", RpcTarget.All, true);
-        return;
+        playerState = PlayerState.Idle;
+        transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.x, 0);
     }
 }
