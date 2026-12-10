@@ -5,7 +5,7 @@ using UnityEngine;
 public class PlayerInput : MonoBehaviourPun {
     public Transform enemyPlayerPosition;
 
-    public enum PlayerState {Idle, Walking, Jumping, FastFall, Attacking, Stunned, Blocking, DropShield};
+    public enum PlayerState {Idle, Walking, Dashing, Jumping, FastFall, Attacking, Stunned, Blocking, DropShield};
     [SerializeField] private PlayerState playerState = PlayerState.Idle;
     
     [SerializeField] private float moveSpeed = 50;
@@ -25,6 +25,7 @@ public class PlayerInput : MonoBehaviourPun {
 
     [HideInInspector] public bool canMove;
     [HideInInspector] public bool healthyShield;
+    private bool isDashing;
 
 
     [Header("Components")]
@@ -42,16 +43,13 @@ public class PlayerInput : MonoBehaviourPun {
 
         canMove = true;
         healthyShield = true;
+        isDashing = false;
         shield.SetActive(false);
 
         GetEnemyTransform();
     }
 
     private void FixedUpdate() {
-        if (rigidBody.linearVelocity.y != 0 && playerState != PlayerState.FastFall && playerState != PlayerState.Stunned && playerState != PlayerState.Attacking) {
-            playerState = PlayerState.Jumping;
-        }
-
         rigidBody.AddForce(Vector3.down * gravityAcceleration, ForceMode.Acceleration);
     }
 
@@ -123,6 +121,10 @@ public class PlayerInput : MonoBehaviourPun {
             case PlayerState.Blocking:
                 BlockingState();
                 break;
+          
+            case PlayerState.Dashing:
+                DashingState();
+                break;
             
             default:
                 break;
@@ -130,6 +132,10 @@ public class PlayerInput : MonoBehaviourPun {
     }
 
     private void IdleState() {
+        if (rigidBody.linearVelocity.y != 0) {
+            playerState = PlayerState.Jumping;
+        }
+
         CheckForAttack();
 
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W)) {
@@ -145,6 +151,11 @@ public class PlayerInput : MonoBehaviourPun {
             shield.SetActive(true);
             photonView.RPC("SetShieldEnabled", RpcTarget.Others, true);
             playerState = PlayerState.Blocking;
+            return;
+        }
+
+        if (Input.GetKey(KeyCode.O) && !isDashing) {
+            playerState = PlayerState.Dashing;
             return;
         }
 
@@ -171,6 +182,32 @@ public class PlayerInput : MonoBehaviourPun {
             playerState = PlayerState.Blocking;
             return;
         }
+        
+        if (Input.GetKey(KeyCode.O) && !isDashing) {
+            playerState = PlayerState.Dashing;
+            return;
+        }
+    }
+
+    private async void DashingState() {
+        if (isDashing) {
+            return;
+        }
+
+        isDashing = true;
+        int direction = Input.GetAxis("Horizontal") >= 0 ? 1 : -1;
+        rigidBody.linearVelocity = Vector3.right * direction * moveSpeed * 2.75f;
+        transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.x, -45 * direction);
+
+        await Awaitable.WaitForSecondsAsync(0.1f);
+
+        if (playerState != PlayerState.Stunned) {
+            playerState = PlayerState.Idle;
+            transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.x, 0);
+        }
+
+        await Awaitable.WaitForSecondsAsync(0.2f);
+        isDashing = false;
     }
     
     private void JumpingState() {
@@ -183,11 +220,15 @@ public class PlayerInput : MonoBehaviourPun {
             return;
         }
 
+        if (Input.GetKey(KeyCode.O) && !isDashing) {
+            playerState = PlayerState.Dashing;
+            return;
+        }
+        
         if (rigidBody.linearVelocity.y == 0) {
             playerState = PlayerState.Idle;
             return;
         }
-
     }
 
     private void FastFallState() {
@@ -219,10 +260,10 @@ public class PlayerInput : MonoBehaviourPun {
 
         rigidBody.linearVelocity = Vector3.zero;
 
-        // if (!Input.GetKey(KeyCode.P)) {
-        //     playerState = PlayerState.DropShield;
-        //     DropShield();
-        // }
+        if (!Input.GetKey(KeyCode.P)) {
+            playerState = PlayerState.DropShield;
+            DropShield();
+        }
     }
 
     private async void DropShield() {

@@ -959,6 +959,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
   enemyPlayerPosition: {fileID: 0}
+  playerState: 0
   moveSpeed: 60
   jumpSpeed: 40
   gravityAcceleration: 80

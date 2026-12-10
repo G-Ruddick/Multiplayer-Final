@@ -66,6 +66,8 @@ public class PlayerStats : MonoBehaviourPun {
 
     private async void CheckShieldDurrability() {
         if (shieldDurability <= 0) {
+            shield.SetActive(false);
+            photonView.RPC("SetShieldEnabled", RpcTarget.Others, false);
             GetComponent<PlayerInput>().healthyShield = false;
 
             await Awaitable.WaitForSecondsAsync(10);
