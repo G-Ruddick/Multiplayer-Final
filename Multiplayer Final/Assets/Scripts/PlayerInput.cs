@@ -32,11 +32,14 @@ public class PlayerInput : MonoBehaviourPun {
     [Header("Components")]
     [SerializeField] private Rigidbody rigidBody;
     [SerializeField] private GameObject shield;
+    [SerializeField] private Material playerMaterial;
+    [SerializeField] private Material enemyMaterial;
 
     private void Start() {
         rigidBody.useGravity = false;
 
         if (!photonView.IsMine) {
+            ChangePlayerMaterial();
             rigidBody.isKinematic = true;
             Destroy(this);
             return;
@@ -61,6 +64,23 @@ public class PlayerInput : MonoBehaviourPun {
         PlayCurrentState();
 
         FlipPlayer();
+    }
+
+    private void ChangePlayerMaterial() {
+        GetComponent<Renderer>().material = enemyMaterial;
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer renderer in renderers) {
+            Material[] materials = renderer.sharedMaterials;
+
+            for (int i = 0; i < materials.Length; i++) {
+                if (materials[i] == playerMaterial) {
+                    materials[i] = enemyMaterial;
+                }
+            }
+
+            renderer.sharedMaterials = materials;
+        }
     }
 
     private async void GetEnemyTransform() {

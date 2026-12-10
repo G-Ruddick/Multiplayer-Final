@@ -65,6 +65,7 @@ public class Attack : MonoBehaviourPun {
         }
 
         attacking = false;
+        player.canMove = true;
         photonView.RPC("SetGameObjectActive", RpcTarget.All, false);
     }
 

@@ -93,10 +93,18 @@ public class PlayerStats : MonoBehaviourPun {
     }
 
     private void Die() {
-        Destroy(this.gameObject);
-    }
+        if (photonView.Owner.IsMasterClient) {
+            GameManager.instance.player_1 = null;
+        }
+        else {
+            GameManager.instance.player_2 = null;
+        }
 
-    private void OnDestroy() {
+        PlayerInput player = GetComponent<PlayerInput>();
+        if (player != null) {
+            player.enabled = false;
+        }
+
         GameManager.instance.GameOver();
     }
 

@@ -1579,10 +1579,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Attack
   damage: 7.5
-  <knockbackPower>k__BackingField: 50
-  <knockbackDirection>k__BackingField: {x: 3.39, y: 0.31, z: 0}
+  <knockbackPower>k__BackingField: 175
+  <knockbackDirection>k__BackingField: {x: 2.18, y: -0.1, z: 0}
   <stunDurration>k__BackingField: 0.3
-  endLag: 0.1
+  endLag: 0.25
   freezesPlayer: 1
   multiHit: 1
   player: {fileID: 1863115196861091384}
@@ -2846,6 +2846,8 @@ MonoBehaviour:
   healthyShield: 0
   rigidBody: {fileID: 6248786828576638740}
   shield: {fileID: 2402107946082618878}
+  playerMaterial: {fileID: 2100000, guid: 15d9dda7f58ddce48b17024108cf53b4, type: 2}
+  enemyMaterial: {fileID: 2100000, guid: 570f6a24498081f4e926a6cadefbadc1, type: 2}
 --- !u!114 &7570028694527580546
 MonoBehaviour:
   m_ObjectHideFlags: 0
