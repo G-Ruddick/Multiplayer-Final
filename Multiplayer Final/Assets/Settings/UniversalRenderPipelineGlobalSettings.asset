@@ -83,7 +83,6 @@ MonoBehaviour:
       - rid: 811907252539097098
       - rid: 811907252539097099
       - rid: 811907252539097102
-      - rid: 811907252539097103
       - rid: 811907252539097104
   m_AssetVersion: 10
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
