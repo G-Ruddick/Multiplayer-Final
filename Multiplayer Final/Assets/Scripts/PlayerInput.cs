@@ -45,6 +45,7 @@ public class PlayerInput : MonoBehaviourPun {
         healthyShield = true;
         isDashing = false;
         shield.SetActive(false);
+        playerState = PlayerState.Idle;
 
         GetEnemyTransform();
     }
@@ -54,7 +55,7 @@ public class PlayerInput : MonoBehaviourPun {
     }
 
     private void Update() {
-        Debug.Log(playerState);
+        // Debug.Log(playerState);
 
         PlayCurrentState();
 
@@ -74,13 +75,7 @@ public class PlayerInput : MonoBehaviourPun {
     }
 
     private void FlipPlayer() {
-        if (enemyPlayerPosition == null) {
-            Debug.Log("null");
-            return;
-        }
-
-        if (!canMove) {
-            Debug.Log("cant move");
+        if (enemyPlayerPosition == null || !canMove) {
             return;
         }
 
@@ -206,7 +201,7 @@ public class PlayerInput : MonoBehaviourPun {
             transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.x, 0);
         }
 
-        await Awaitable.WaitForSecondsAsync(0.2f);
+        await Awaitable.WaitForSecondsAsync(0.4f);
         isDashing = false;
     }
     
@@ -244,7 +239,10 @@ public class PlayerInput : MonoBehaviourPun {
     private void AttackingState() {
         if (canMove) {
             MovePlayerHorizontally();
+            return;
         }
+
+        rigidBody.linearVelocity = Vector3.up * rigidBody.linearVelocity.y;
     }
 
     private void StunnedState() {
@@ -286,15 +284,15 @@ public class PlayerInput : MonoBehaviourPun {
             return;
         }
         
-        if (Input.GetAxis("Horizontal") != 0) {
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.D)) {
             forwardAttack.SetGameObjectActive(true);
             forwardAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
-        else if (Input.GetAxis("Vertical") > 0) {
+        else if (Input.GetKey(KeyCode.W)) {
             upAttack.SetGameObjectActive(true);
             upAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }
-        else if (Input.GetAxis("Vertical") < 0) {
+        else if (Input.GetKey(KeyCode.S)) {
             downAttack.SetGameObjectActive(true);
             downAttack.photonView.RPC("SetGameObjectActive", RpcTarget.Others, true);
         }

@@ -811,8 +811,8 @@ GameObject:
   - component: {fileID: 6248786828576638740}
   - component: {fileID: 1863115196861091384}
   - component: {fileID: 7570028694527580546}
-  - component: {fileID: 6862091603995669786}
   - component: {fileID: 2378254100316520741}
+  - component: {fileID: 2279421208239291826}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -990,22 +990,6 @@ MonoBehaviour:
   playerMaxHealth: 100
   maxShieldDurability: 20
   shield: {fileID: 2402107946082618878}
---- !u!114 &6862091603995669786
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3318953803661485335}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonTransformView
-  m_SynchronizePosition: 1
-  m_SynchronizeRotation: 1
-  m_SynchronizeScale: 0
-  m_UseLocal: 0
 --- !u!114 &2378254100316520741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1025,10 +1009,26 @@ MonoBehaviour:
   OwnershipTransfer: 0
   observableSearch: 2
   ObservedComponents:
-  - {fileID: 6862091603995669786}
+  - {fileID: 2279421208239291826}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
+--- !u!114 &2279421208239291826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3318953803661485335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonTransformView
+  m_SynchronizePosition: 1
+  m_SynchronizeRotation: 1
+  m_SynchronizeScale: 0
+  m_UseLocal: 0
 --- !u!1 &3557391403995004947
 GameObject:
   m_ObjectHideFlags: 0
