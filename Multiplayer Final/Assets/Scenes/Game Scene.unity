@@ -3425,7 +3425,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b>W Space</b>:\t  jump\n<b>A B</b>:\t move\n<b>S L_Shift</b>: fast fall\n<b>I
+  m_text: "<b>Space</b>:    jump\n<b>A B</b>:\t move\n<b>S L_Shift</b>: fast fall\n<b>I
     + WASD</b>:\t  attack\n<b>O + A S</b>:\tdash\n<b>P</b>:    shield"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3603,8 +3603,8 @@ RectTransform:
   m_Children:
   - {fileID: 1352148404}
   - {fileID: 1953843457}
-  - {fileID: 228158874}
   - {fileID: 2036077845}
+  - {fileID: 228158874}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

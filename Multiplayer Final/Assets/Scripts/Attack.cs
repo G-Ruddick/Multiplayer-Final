@@ -12,19 +12,36 @@ public class Attack : MonoBehaviourPun {
     [SerializeField] private bool multiHit;
 
     public PlayerInput player;
+    private bool attacking;
     
     [SerializeField] private GameObject hitBox;
     [SerializeField] private Animator attackAnimation;
 
     private void OnEnable() {
          if (!photonView.IsMine) {
+            Destroy(attackAnimation);
             return;
         }
 
+        if (!attacking) {
+            attacking = true;
+            attackAnimation.Play(0, 0, 0f);
+            attackAnimation.Update(0f);
+            player.canMove = !freezesPlayer;
+        }
+    }
 
-        attackAnimation.Play(0);
-        player.canMove = !freezesPlayer;
-        Debug.Log("Attackking");
+    public void CancelAnimationAndMove() {
+        attackAnimation.Rebind();
+        
+        attacking = false;
+        photonView.RPC("SetGameObjectActive", RpcTarget.All, false);
+    }
+
+    private void Update() {
+        if (player.CheckIfStunned()) {
+            CancelAnimationAndMove();
+        }
     }
 
     private void DisableHitbox() {
@@ -43,7 +60,11 @@ public class Attack : MonoBehaviourPun {
     private async void OnAnimationFinished() {
         await Awaitable.WaitForSecondsAsync(endLag);
 
-        player.SetPlayerAsStunned(false);
+        if (!player.CheckIfStunned()) {
+            player.SetPlayerAsStunned(false);
+        }
+
+        attacking = false;
         photonView.RPC("SetGameObjectActive", RpcTarget.All, false);
     }
 
