@@ -61,7 +61,7 @@ public class GameManager : MonoBehaviourPunCallbacks {
         }
         
         if (winningPlayer != null) {
-            playerWinText.text = winningPlayer.GetComponent<PhotonView>().Owner.NickName + "Wins!";
+            playerWinText.text = winningPlayer.GetComponent<PhotonView>().Owner.NickName + " Wins!";
 
              PlayerInput player = winningPlayer.GetComponent<PlayerInput>();
             if (player != null) {

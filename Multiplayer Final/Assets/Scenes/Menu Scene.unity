@@ -6203,7 +6203,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1448908341}
   - component: {fileID: 1448908340}
-  - component: {fileID: 1448908343}
   - component: {fileID: 1448908342}
   m_Layer: 0
   m_Name: Menu Manager
@@ -6219,7 +6218,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1448908339}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90ae36b2774b0659eb598b251cbe7af5, type: 3}
   m_Name: 
@@ -6275,18 +6274,6 @@ MonoBehaviour:
   sceneViewId: 1
   InstantiationId: 0
   isRuntimeInstantiated: 0
---- !u!114 &1448908343
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1448908339}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0b35286069e85342a712045107545d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MenuManagerGameSceneTesting
 --- !u!1 &1582899935
 GameObject:
   m_ObjectHideFlags: 0
